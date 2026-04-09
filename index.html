@@ -388,6 +388,17 @@
                 }
             };
 
+            const removeMonth = (monthToDelete) => {
+                if (confirm(`'${monthToDelete}' 기록을 정말 삭제하시겠습니까?\n해당 기간의 모든 거래 데이터도 함께 지워집니다.`)) {
+                    setMonths(months.filter(m => m !== monthToDelete));
+                    setStocks(stocks.map(stock => {
+                        const newHistory = { ...stock.history };
+                        delete newHistory[monthToDelete];
+                        return { ...stock, history: newHistory };
+                    }));
+                }
+            };
+
             const addStock = () => {
                 const name = prompt("종목명을 입력하세요 (예: 삼성전자)");
                 if (!name) return;
@@ -503,8 +514,15 @@
                                     <th className="sticky-col-1">분류</th>
                                     <th className="sticky-col-2">항목</th>
                                     {months.map(m => (
-                                        <th key={m} onClick={() => editMonth(m)} style={{cursor: 'pointer'}} title="클릭하여 날짜 수정">
-                                            {m} <span style={{fontSize:'0.8rem', opacity:0.5}}>✎</span>
+                                        <th key={m}>
+                                            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem'}}>
+                                                <span onClick={() => editMonth(m)} style={{cursor: 'pointer'}} title="클릭하여 날짜 수정">
+                                                    {m} <span style={{fontSize:'0.8rem', opacity:0.5}}>✎</span>
+                                                </span>
+                                                <span onClick={() => removeMonth(m)} style={{cursor: 'pointer', color: 'var(--profit)', fontWeight: 'bold'}} title="이 기간 삭제">
+                                                    ✕
+                                                </span>
+                                            </div>
                                         </th>
                                     ))}
                                 </tr>
