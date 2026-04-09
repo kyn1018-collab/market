@@ -166,8 +166,9 @@
             background-color: var(--cat-a-bg) !important;
             color: #551A1A;
             writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
+            text-orientation: upright;
+            letter-spacing: 5px;
+            text-align: center;
             padding: 2rem 0;
         }
 
@@ -175,8 +176,9 @@
             background-color: var(--cat-b-bg) !important;
             color: #102A4A;
             writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
+            text-orientation: upright;
+            letter-spacing: 5px;
+            text-align: center;
             padding: 2rem 0;
         }
 
@@ -363,12 +365,27 @@
 
             // Handlers
             const addMonth = () => {
-                const last = months[months.length - 1];
-                let [y, m] = last.split('.').map(Number);
-                m++;
-                if (m > 12) { y++; m = 1; }
-                const next = `${y}.${m.toString().padStart(2, '0')}`;
-                setMonths([...months, next]);
+                const newMonth = prompt("추가할 날짜를 입력하세요 (예: 24.08)");
+                if (newMonth) {
+                    if (months.includes(newMonth)) return alert('이미 존재하는 날짜입니다.');
+                    setMonths([...months, newMonth]);
+                }
+            };
+
+            const editMonth = (oldMonth) => {
+                const newMonth = prompt("날짜를 수정하세요", oldMonth);
+                if (newMonth && newMonth !== oldMonth) {
+                   if(months.includes(newMonth)) return alert('이미 존재하는 날짜입니다.');
+                   setMonths(months.map(m => m === oldMonth ? newMonth : m));
+                   setStocks(stocks.map(stock => {
+                        const newHistory = { ...stock.history };
+                        if (newHistory[oldMonth]) {
+                            newHistory[newMonth] = newHistory[oldMonth];
+                            delete newHistory[oldMonth];
+                        }
+                        return { ...stock, history: newHistory };
+                   }));
+                }
             };
 
             const addStock = () => {
@@ -485,7 +502,11 @@
                                 <tr>
                                     <th className="sticky-col-1">분류</th>
                                     <th className="sticky-col-2">항목</th>
-                                    {months.map(m => <th key={m}>{m}</th>)}
+                                    {months.map(m => (
+                                        <th key={m} onClick={() => editMonth(m)} style={{cursor: 'pointer'}} title="클릭하여 날짜 수정">
+                                            {m} <span style={{fontSize:'0.8rem', opacity:0.5}}>✎</span>
+                                        </th>
+                                    ))}
                                 </tr>
                             </thead>
                             <tbody>
